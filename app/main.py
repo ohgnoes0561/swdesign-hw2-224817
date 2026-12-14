@@ -46,7 +46,7 @@ def seats() -> dict:
     with_floor = feature_seat_floor()
     available = []
     for s in SEATS:
-        if not s["available"]:
+        if s["available"]:  # 버그: 조건이 뒤집혀 찬 좌석을 돌려준다
             continue
         item = {"id": s["id"], "zone": s["zone"]}
         if with_floor:
