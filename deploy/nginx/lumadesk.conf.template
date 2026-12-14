@@ -1,0 +1,23 @@
+# LumaDesk 프록시. scripts/setup_nginx.sh 가 __VAR__ 를 채워 conf.d 에 설치한다.
+# 실제로 요청을 받을 컨테이너(블루/그린)는 아래 include 파일 한 줄로 정해진다.
+upstream lumadesk_backend {
+    include __UPSTREAM_FILE__;
+    keepalive 16;
+}
+
+server {
+    listen __PROXY_PORT__;
+
+    location / {
+        proxy_pass http://lumadesk_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 5s;
+
+        # 어느 컨테이너가 응답했는지 헤더로 확인할 수 있게 한다.
+        add_header X-Upstream $upstream_addr always;
+    }
+}
