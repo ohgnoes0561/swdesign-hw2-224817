@@ -35,11 +35,12 @@ nginx 프록시 하나로 **블루그린 전환과 되돌리기**를 하는 저�
 | `scripts/bench_switch.sh` | 전환 중 실패 응답 수 측정 |
 | `scripts/bench_restart.sh` | 비교용: 같은 포트에서 멈추고 다시 띄우기 측정 |
 | `scripts/status.sh` | 현재 상태 보기 |
+| `scripts/feature_flag_demo.sh` | 기능 깃발 켜기/끄기 데모 |
 
 ## API
 
 ```
-GET /health  -> {"status":"ok","version":"0.1.0"}
+GET /health  -> {"status":"ok","version":"0.2.0","features":{"seat_floor":false}}
 GET /seats   -> {"version":"0.1.0","count":6,"seats":[{"id":"A-01","zone":"quiet"}, ...]}
 ```
 
@@ -96,6 +97,20 @@ Actions 탭에서 `test` 가 통과한 뒤에만 `build & push image` 가 실행
 ```bash
 ./scripts/rollback.sh                  # 직전 색(블루)으로
 ./scripts/bench_switch.sh blue         # 되돌리면서 실패 응답 수와 걸린 시간 측정
+```
+
+### 5. 기능 깃발 (v0.2.0)
+
+v0.2.0 은 `/seats` 응답에 좌석의 층(`floor`) 정보를 넣는 기능을 가지고 있고,
+환경 변수 `FEATURE_SEAT_FLOOR` 로 켜고 끕니다 (기본 꺼짐). 이미지는 다시 빌드하지 않습니다.
+
+```bash
+./scripts/feature_flag_demo.sh         # 같은 이미지를 깃발 false -> true -> false 로 띄워 응답 비교
+```
+
+```
+FEATURE_SEAT_FLOOR=false  -> {"id":"A-01","zone":"quiet"}
+FEATURE_SEAT_FLOOR=true   -> {"id":"A-01","zone":"quiet","floor":2}
 ```
 
 측정 기록은 `logs/` 아래 CSV 와 `logs/deploy.log` 에 남습니다.
