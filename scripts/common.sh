@@ -23,8 +23,19 @@ if [[ "$(id -u)" -ne 0 ]]; then SUDO="sudo"; else SUDO=""; fi
 DOCKER="${DOCKER:-docker}"
 PROXY_URL="http://127.0.0.1:${PROXY_PORT}"
 
-ts()     { date '+%Y-%m-%d %H:%M:%S.%3N'; }
-now_ms() { date +%s%3N; }
+# 밀리초는 bash 의 EPOCHREALTIME(초.마이크로초)로 직접 만든다.
+# Ubuntu 의 uutils date 는 %3N 에서 앞자리 0을 빠뜨려(.033 -> 372) 시각이 뒤섞이고
+# 걸린 시간이 음수로 나오는 문제가 있어 date 의 %N 을 쓰지 않는다.
+ts() {
+    local now=$EPOCHREALTIME
+    local sec=${now%[.,]*} us=${now#*[.,]}
+    printf '%(%Y-%m-%d %H:%M:%S)T.%s\n' "$sec" "${us:0:3}"
+}
+now_ms() {
+    local now=$EPOCHREALTIME
+    local sec=${now%[.,]*} us=${now#*[.,]}
+    echo $(( sec * 1000 + 10#${us:0:3} ))
+}
 log()    { echo "[$(ts)] $*" | tee -a "$LOG_DIR/deploy.log"; }
 
 color_port() {
